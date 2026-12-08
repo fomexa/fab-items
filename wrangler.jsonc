@@ -1,0 +1,9 @@
+{
+  // Cloudflare Workers static-assets config: serves the ./site folder as-is (no build step).
+  "name": "la-rach-dum-la-rach",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "single-page-application"
+  }
+}
