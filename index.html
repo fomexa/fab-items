@@ -4,133 +4,117 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Góc Chia Sẻ</title>
-<meta name="claude:search" content="Góc Chia Sẻ là kệ đồ chung cho một cộng đồng như công ty: mỗi người tạo hồ sơ, đăng những món đồ muốn chia sẻ như bấm móng tay, băng dính hay chai siro ho còn dư, kèm tình trạng, phần còn lại, cách lấy và lịch sẵn sàng. Người khác tìm, lọc theo loại và hình thức (tặng, cho mượn, chia bớt, dùng tại chỗ) rồi gửi yêu cầu xin hoặc mượn. Giao diện thẻ đồ vật sáng sủa với dải màu xanh đậm, giống một bảng tin trao đổi đồ hoặc thư viện đồ dùng chung.">
+<meta name="claude:search" content="Góc Chia Sẻ là kệ đồ chung cho một cộng đồng như công ty: mỗi người tạo hồ sơ với tên Lark, Slack và đặc điểm avatar, rồi đăng những món đồ sẵn lòng chia sẻ như bấm móng tay, băng dính hay chai siro ho còn dư. Mỗi món ghi tình trạng theo phần trăm còn lại, like new hoặc vĩnh cửu, và cách chia sẻ. Giao diện nền kem với nút cam viền đậm, các thẻ đồ vật dạng lưới, giống một bảng tin trao đổi đồ hay thư viện đồ dùng chung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, practical office noticeboard; neighbourly, not salesy.
-   IDEA: a shared shelf where each thing wears a paper tag (what, condition, how much left, how to get it).
-   PICTURE: the live shelf grid itself, under a modest brand band with real community counts.
-   COLOUR and TYPE: brand blue field + lighter blue support + warm yellow tag accent; Google Sans / Be Vietnam Pro.
-   LAYOUT: band header with nav, filter row, card grid; dialogs for item detail, edit and requests. */
+/* VOICE: friendly office noticeboard, playful but tidy; few words.
+   IDEA: a shared shelf of tagged things, in the studio's hand-drawn, outlined-button style.
+   PICTURE: the item grid itself, right under a short title.
+   COLOUR and TYPE: cream ground, orange CTA, yellow support, near-black outlines (from the studio homepage); Be Vietnam Pro.
+   LAYOUT: white top bar, title + search + chips, card grid; dialogs for detail and editing. */
 :root{color-scheme:light dark;
-  /* Brand tokens: replace with flearningstudio.com hex values when confirmed */
-  --brand:#1c4587;--brand2:#4a86e8;--ok:#0f9d58;--hi:#ffe5a0;--line-c:#b7b7b7;--warn:#c5221f;--amber:#b06000;
-  --bg:light-dark(#f4f6fa,#0f1520);--card:light-dark(#fff,#18202e);--ink:light-dark(#18202e,#e8edf5);
-  --mute:light-dark(#5a6475,#9aa6b8);--line:light-dark(#dde2ea,#2a3446);--tint:light-dark(#e8effc,#1d2a42);
-  --band:light-dark(var(--brand),#132f5e)}
+  --orange:#f39237;--yellow:#f9c823;--peach:light-dark(#ffeadb,#3a2a1e);--outline:light-dark(#182020,#e9e2d6);
+  --bg:light-dark(#fcf9f3,#17140f);--card:light-dark(#fff,#221e18);--ink:light-dark(#182020,#f1ebe1);
+  --mute:light-dark(#5f6463,#a9a196);--line:light-dark(#e8e1d4,#3a342b);--green:#2f9e5b;--red:#d4452c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans","Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Google Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
-header{background:var(--band);color:#fff}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-top:18px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
-.logo svg{flex:none}
-nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
-nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:500;opacity:.85;display:flex;gap:6px;align-items:center}
-nav a[aria-current]{background:var(--bg);color:var(--ink);opacity:1}
-.badge{background:var(--hi);color:#3a2a00;border-radius:99px;font-size:12px;padding:0 7px;font-weight:700}
-.hero{padding-block:20px 26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:end}
-.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.hero p{margin:0;opacity:.88;max-width:60ch}
-.stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;min-width:110px}
-.stat b{display:block;font-size:26px;line-height:1.1}.stat span{font-size:13px;opacity:.85}
-main{padding:22px 0 60px}
-.notice{background:var(--hi);color:#3a2a00;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.notice button{margin-inline-start:auto}
-.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.search{flex:1 1 260px;position:relative}
-.search input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
-.search svg{position:absolute;left:12px;top:12px;color:var(--mute)}
-select,input[type=text],input[type=date],input[type=number],textarea{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:44px;font-size:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px;cursor:pointer;min-height:38px}
-.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
-label.tg{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
-.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600;background:var(--tint);color:var(--ink)}
-.btn.p{background:var(--brand);color:#fff}.btn.ok{background:var(--ok);color:#fff}.btn.ghost{background:transparent;border:1px solid var(--line)}
-.btn.d{background:transparent;color:var(--warn);border:1px solid currentColor}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px 20px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+nav{display:flex;gap:4px;margin-inline-start:auto}
+nav a{color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:600}
+nav a[aria-current]{background:var(--peach)}
+.btn{border:1.5px solid var(--outline);border-radius:10px;padding:9px 18px;min-height:44px;cursor:pointer;font-weight:700;background:var(--card);box-shadow:2px 2px 0 var(--outline);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--outline)}
+.btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--outline)}
+.btn.p{background:var(--orange);color:#182020}.btn.y{background:var(--yellow);color:#182020}
+.btn.d{color:var(--red);border-color:var(--red);box-shadow:none}
+.btn.s{padding:6px 12px;min-height:36px;font-size:14px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
-.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,40,80,.12)}
-.ph{aspect-ratio:4/3;background:var(--tint);display:grid;place-items:center;position:relative;color:var(--brand2)}
-.ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
-.st{position:absolute;top:10px;left:10px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--card);color:var(--ink)}
-.st.lent,.st.paused{background:var(--hi);color:#3a2a00}.st.gone{background:#555;color:#fff}.st.exp{background:var(--warn);color:#fff}
-.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.intro{padding:28px 0 6px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+.count{color:var(--mute);font-size:15px}
+.count b{color:var(--ink)}
+main{padding-bottom:60px}
+.notice{background:var(--peach);border:1.5px solid var(--outline);border-radius:14px;padding:12px 16px;margin:16px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.notice .btn{margin-inline-start:auto}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 12px}
+.search{flex:1 1 280px;position:relative}
+.search svg{position:absolute;left:13px;top:13px;color:var(--mute)}
+input[type=text],input[type=search],select,textarea{border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;min-height:44px;font-size:16px;width:100%}
+.search input{padding-left:42px}
+input:focus,select:focus,textarea:focus{border-color:var(--outline);outline:none}
+label.tg{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px;white-space:nowrap}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;cursor:pointer;min-height:38px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--yellow);border-color:var(--outline);color:#182020}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:1.5px solid var(--outline);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--outline)}
+.ph{aspect-ratio:4/3;background:var(--peach);display:grid;place-items:center;position:relative;color:var(--orange)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph .out{position:absolute;top:10px;left:10px;background:#182020;color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
 .cb h3{margin:0;font-size:17px;line-height:1.25}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--tint);white-space:nowrap}
-.tag.mode{background:var(--hi);color:#3a2a00;font-weight:600}
-.meter{height:6px;background:var(--tint);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
-.meter.low i{background:var(--amber)}
-.meta{font-size:13px;color:var(--mute);margin:auto 0 0}
-.empty{text-align:center;padding:50px 20px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:16px}
-.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.panel h2{font-size:20px;margin:0 0 12px}
-.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.f>span{font-size:14px;font-weight:500}
-.f small{color:var(--mute)}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:7px;background:var(--peach);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tag.mode{background:var(--yellow);color:#182020}
+.tag.fun{background:light-dark(#e7e9fb,#2b2d4a);color:light-dark(#3a3f8f,#c9ccff)}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.meter .bar{flex:1;height:7px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--green)}
+.meter.low i{background:var(--orange)}
+.who{font-size:13px;color:var(--mute);margin-top:auto}
+.empty{text-align:center;padding:48px 20px;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:16px}
+.two{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start;padding-top:24px}
+.panel{background:var(--card);border:1.5px solid var(--outline);border-radius:16px;padding:18px}
+h2{font-size:20px;margin:0 0 12px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.f>span{font-size:14px;font-weight:600}
+.f small{color:var(--mute);font-size:13px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .list{display:flex;flex-direction:column;gap:10px}
-.li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
-.li .th{width:64px;height:64px;border-radius:10px;background:var(--tint);display:grid;place-items:center;overflow:hidden;color:var(--brand2)}
-.li .th img{width:100%;height:100%;object-fit:cover}
+.li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.th{width:56px;height:56px;border-radius:10px;background:var(--peach);display:grid;place-items:center;overflow:hidden;color:var(--orange)}
+.th img{width:100%;height:100%;object-fit:cover}
 .li h4{margin:0;font-size:16px}.li p{margin:2px 0 0;font-size:13px;color:var(--mute)}
-.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.acts .btn{padding:8px 12px;font-size:14px}
-.sec{font-size:18px;margin:22px 0 10px}
-dialog{border:0;border-radius:18px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(10,20,40,.5)}
-.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.acts{display:flex;gap:6px}
+dialog{border:1.5px solid var(--outline);border-radius:18px;padding:0;width:min(560px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--outline)}
+dialog::backdrop{background:rgba(24,32,32,.45)}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
 .dh h2{margin:0;font-size:19px}
 .x{background:none;border:0;font-size:26px;cursor:pointer;width:44px;height:44px;line-height:1}
-.db{padding:18px}
-.dimg{aspect-ratio:16/9;background:var(--tint);border-radius:12px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px;color:var(--brand2)}
+.db{padding:18px 20px 20px}
+.dimg{aspect-ratio:16/9;background:var(--peach);border-radius:12px;display:grid;place-items:center;overflow:hidden;margin-bottom:14px;color:var(--orange)}
 .dimg img{width:100%;height:100%;object-fit:contain}
-table.kv{width:100%;border-collapse:collapse;font-size:15px}
-table.kv th{text-align:start;font-weight:500;color:var(--mute);padding:7px 10px 7px 0;width:38%;vertical-align:top}
-table.kv td{padding:7px 0;border-bottom:1px solid var(--line)}
-.care{font-size:13px;background:var(--tint);border-radius:10px;padding:10px 12px;margin:12px 0}
-.owner{display:flex;gap:12px;align-items:center;margin:16px 0 8px;padding:12px;border:1px solid var(--line);border-radius:12px}
-.av{width:42px;height:42px;border-radius:50%;background:var(--brand2);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
-.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding-top:6px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18202e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+.kv{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:8px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.owner{margin-top:16px;padding:14px;border-radius:14px;background:var(--peach)}
+.owner b{font-size:16px}
+.ct{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ct .k{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--card);border:1px solid var(--outline)}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#182020;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
 .toast.on{opacity:1}
-.rs{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--tint);white-space:nowrap}
-.rs.pending{background:var(--hi);color:#3a2a00}.rs.accepted{background:var(--ok);color:#fff}.rs.declined,.rs.cancelled{background:#888;color:#fff}
 .hint{font-size:13px;color:var(--mute)}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.stats{justify-content:flex-start}}
-@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.stat{min-width:0;padding:8px 10px}.stat b{font-size:22px}nav{margin:0;width:100%}nav a{flex:1;justify-content:center;padding:10px 6px;font-size:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb h3{font-size:15px}.row2{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:48px minmax(0,1fr)}.li .th{width:48px;height:48px}.li .acts{grid-column:1/-1;justify-content:flex-start}}
-@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{gap:8px}nav{margin:0;width:100%;order:3}nav a{flex:1;text-align:center}.top>.btn{margin-inline-start:auto;order:2;min-height:40px;padding:6px 14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px}.cb h3{font-size:15px}.row2{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:48px minmax(0,1fr)}.th{width:48px;height:48px}.li .acts{grid-column:1/-1}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.card,.btn{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="top">
-      <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="7" width="28" height="22" rx="5" fill="#ffe5a0"/><path d="M3 15h28" stroke="#1c4587" stroke-width="2.5"/><rect x="8" y="3" width="8" height="10" rx="2" fill="#4a86e8"/><circle cx="23" cy="10" r="4" fill="#fff"/></svg>Góc Chia Sẻ</div>
-      <nav id="nav">
-        <a href="#browse" data-v="browse">Kệ chung</a>
-        <a href="#mine" data-v="mine">Đồ của tôi</a>
-        <a href="#requests" data-v="requests">Yêu cầu <span class="badge" id="nb" hidden></span></a>
-      </nav>
-    </div>
-  </div>
-  <div class="wrap hero" id="hero">
-    <div><h1>Đồ dư một chút, anh em đỡ đi mua</h1><p>Đăng món bạn sẵn lòng chia sẻ, ghi rõ tình trạng và cách lấy. Ai cần thì gửi yêu cầu, bạn đồng ý là xong.</p></div>
-    <div class="stats" id="stats"></div>
-  </div>
-</header>
-<main class="wrap" id="app"><div class="empty">Đang tải kệ đồ…</div></main>
-
+<header><div class="wrap top">
+  <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="19" rx="5" fill="#f39237" stroke="#182020" stroke-width="1.5"/><rect x="8" y="4" width="8" height="9" rx="2" fill="#f9c823" stroke="#182020" stroke-width="1.5"/><circle cx="22" cy="9" r="3.5" fill="#fff" stroke="#182020" stroke-width="1.5"/></svg>Góc Chia Sẻ</div>
+  <nav id="nav"><a href="#browse" data-v="browse">Kệ chung</a><a href="#mine" data-v="mine">Đồ của tôi</a></nav>
+  <button class="btn p" data-add hidden id="topAdd">+ Đăng món</button>
+</div></header>
+<main class="wrap" id="app"><div class="empty" style="margin-top:28px">Đang tải kệ đồ…</div></main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
@@ -147,223 +131,181 @@ const ICON={
  book:'<path d="M8 10c5-2 10-2 14 2 4-4 9-4 14-2v24c-5-2-10-2-14 2-4-4-9-4-14-2zM22 12v24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
  home:'<path d="M8 20L22 8l14 12M12 17v17h20V17" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
  other:'<path d="M8 15l14-7 14 7v15l-14 7-14-7zM8 15l14 7 14-7M22 22v15" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>'};
-const CATS={tool:'Dụng cụ',office:'Văn phòng phẩm',health:'Thuốc & sức khỏe',food:'Đồ ăn uống',tech:'Điện tử & sạc',book:'Sách & học liệu',home:'Đồ gia dụng',other:'Khác'};
-const MODES={give:['Tặng luôn','Lấy về dùng, không cần trả'],lend:['Cho mượn','Mượn xong trả lại'],portion:['Chia bớt','Lấy một phần, phần còn lại để người khác'],spot:['Dùng tại chỗ','Qua chỗ chủ đồ để dùng, không mang đi']};
-const COND={new:'Mới, chưa mở',likenew:'Như mới',good:'Đã dùng, còn tốt',worn:'Đã dùng, hơi cũ'};
-const STAT={available:'Sẵn sàng',lent:'Đang cho mượn',paused:'Tạm ngưng',gone:'Đã trao đi'};
-const RST={pending:'Chờ phản hồi',accepted:'Đã đồng ý',declined:'Từ chối',returned:'Đã trả',cancelled:'Đã hủy'};
+const CATS={tool:'Dụng cụ',office:'Văn phòng phẩm',health:'Thuốc & sức khỏe',food:'Đồ ăn uống',tech:'Điện tử & sạc',book:'Sách',home:'Gia dụng',other:'Khác'};
+const MODES={lend:'Cho mượn',give:'Cho luôn',portion:'Chia bớt',spot:'Dùng chung tại chỗ'};
+/* condition options: numeric % or fun presets or custom */
+const PCTS=[100,90,80,70,60,50,40,30,20,10,0];
+const FUN={likenew:'Like new (như iPhone mới bóc hộp)',forever:'100% — vĩnh cửu, dùng mãi không hết'};
+const OLD={new:100,likenew:'likenew',good:80,worn:50}; /* data saved by the first version */
 const icon=(c,s=44)=>`<svg width="${s}" height="${s}" viewBox="0 0 44 44" aria-hidden="true">${ICON[c]||ICON.other}</svg>`;
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
-const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'vừa xong';if(m<60)return m+' phút trước';const h=Math.round(m/60);if(h<24)return h+' giờ trước';return Math.round(h/24)+' ngày trước'};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
-let db=null,user=null,assets=null,me=null,ready=false,shelves={},reqs=[],names={};
-let view='browse',F={q:'',cat:'all',mode:'all',avail:true};
-let saving=Promise.resolve();
+/* normalise an item's condition to {kind:'pct'|'fun'|'custom', pct, label} */
+function cond(it){
+  let c=it.cond;
+  if(c===undefined||c===null||c===''){c=it.consumable?String(it.left??100):'forever'}
+  if(c in OLD&&!it.v2){c=it.consumable?String(it.left??100):String(OLD[c])}
+  if(c==='custom')return{kind:'custom',label:it.condText||'Tự mô tả'};
+  if(c in FUN)return{kind:'fun',label:c==='likenew'?'Like new':'Vĩnh cửu',full:FUN[c]};
+  const p=Math.max(0,Math.min(100,+c||0));
+  return{kind:'pct',pct:p,label:p===0?'Đã hết':'Còn '+p+'%'};
+}
+const isOut=it=>{const c=cond(it);return c.kind==='pct'&&c.pct===0};
+const condKey=it=>{const c=it.cond;if(it.v2)return c;const n=cond(it);return n.kind==='pct'?String(n.pct):n.kind==='fun'?(n.label==='Like new'?'likenew':'forever'):'custom'};
 
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
-const nm=id=>(names[id]||'')||'Thành viên';
+let db=null,user=null,assets=null,me=null,ready=false,shelves={},names={};
+let view='browse',F={q:'',cat:'all',mode:'all',hideOut:true},saving=Promise.resolve();
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
+const nm=id=>names[id]||'Thành viên';
 const prof=id=>(shelves[id]&&shelves[id].profile)||{};
+const thumb=it=>it.photo?`<img src="/_blob/${encodeURIComponent(it.photo)}" alt="" loading="lazy">`:icon(it.cat);
 function allItems(){const out=[];for(const[uid,s]of Object.entries(shelves))for(const it of(s.items||[]))out.push({...it,owner:uid});return out.sort((a,b)=>(b.created||0)-(a.created||0))}
-const expired=it=>it.expiry&&it.expiry<today();
-const thumb=(it,cls='')=>it.photo?`<img src="/_blob/${encodeURIComponent(it.photo)}" alt="" loading="lazy">`:icon(it.cat);
 
 async function resolveNames(){
   if(!user||!user.profiles)return;
-  const ids=new Set(Object.keys(shelves));reqs.forEach(r=>{ids.add(r.requester);ids.add(r.owner)});
-  const need=[...ids].filter(i=>i&&!(i in names));if(!need.length)return;
+  const need=Object.keys(shelves).filter(i=>!(i in names));if(!need.length)return;
   try{const ps=await user.profiles(need);for(const i of need)names[i]=(ps&&ps[i]&&ps[i].name)||'';render()}catch(e){}
 }
-
 function saveShelf(mut){
-  if(!ready||!me){toast('Chưa kết nối được dữ liệu, thử lại sau');return Promise.resolve()}
+  if(!ready||!me){toast('Chưa kết nối được dữ liệu, thử lại sau');return Promise.resolve(false)}
   saving=saving.then(async()=>{
-    const cur=structuredClone(shelves[me]||{profile:{},items:[]});cur.items=cur.items||[];cur.profile=cur.profile||{};
-    mut(cur);cur.updated=Date.now();
-    await db.doc('shelves/'+me).set(cur);shelves[me]=cur;render();
-  }).catch(e=>toast('Lưu không thành công: '+(e&&e.message||e)));
+    const cur=structuredClone(shelves[me]||{});cur.items=cur.items||[];cur.profile=cur.profile||{};
+    mut(cur);cur.updated=Date.now();await db.doc('shelves/'+me).set(cur);shelves[me]=cur;render();return true;
+  }).catch(e=>{toast('Lưu không thành công: '+(e&&e.message||e));return false});
   return saving;
 }
 
-/* ---------- render ---------- */
+function condHtml(it){const c=cond(it);
+  if(c.kind==='pct')return `<div class="meter ${c.pct<=30?'low':''}"><span class="bar"><i style="width:${c.pct}%"></i></span>${c.pct===0?'Đã hết':c.pct+'%'}</div>`;
+  return `<div><span class="tag fun">${esc(c.label)}</span></div>`}
+
+/* ---------- views ---------- */
 function render(){
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view));
-  const items=allItems();
-  const pend=reqs.filter(r=>r.owner===me&&r.status==='pending').length;
-  const nb=$('#nb');nb.hidden=!pend;nb.textContent=pend;
-  const done=reqs.filter(r=>r.status==='accepted'||r.status==='returned').length;
-  const avail=items.filter(i=>i.status==='available'&&!expired(i)).length;
-  $('#stats').innerHTML=[[avail,'món đang sẵn sàng'],[Object.keys(shelves).length,'người tham gia'],[done,'lượt chia sẻ thành công']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('#topAdd').hidden=!(me&&ready);
   const app=$('#app');
-  if(!ready&&!Object.keys(shelves).length){app.innerHTML=`<div class="empty">${esc(render.msg||'Đang tải kệ đồ…')}</div>`;return}
-  if(view==='mine')return renderMine(app);
-  if(view==='requests')return renderReqs(app);
-  renderBrowse(app,items);
+  if(!ready&&!Object.keys(shelves).length){app.innerHTML=`<div class="empty" style="margin-top:28px">${esc(render.msg||'Đang tải kệ đồ…')}</div>`;return}
+  view==='mine'?renderMine(app):renderBrowse(app);
 }
-
-function renderBrowse(app,items){
-  const q=F.q.trim().toLowerCase();
-  const list=items.filter(it=>(F.cat==='all'||it.cat===F.cat)&&(F.mode==='all'||it.mode===F.mode)&&(!F.avail||(it.status==='available'&&!expired(it)))&&(it.status!=='gone'||!F.avail)&&(!q||[it.name,it.note,CATS[it.cat],prof(it.owner).location,nm(it.owner)].join(' ').toLowerCase().includes(q)));
-  const noProf=me&&ready&&!prof(me).team&&!(shelves[me]&&shelves[me].items&&shelves[me].items.length);
-  app.innerHTML=`${noProf?`<div class="notice"><span>Bạn chưa có hồ sơ. Tạo hồ sơ và đăng món đầu tiên để anh em biết bạn có gì.</span><button class="btn p" data-go="mine">Tạo hồ sơ</button></div>`:''}
+function renderBrowse(app){
+  const items=allItems(),q=F.q.trim().toLowerCase();
+  const list=items.filter(it=>(F.cat==='all'||it.cat===F.cat)&&(F.mode==='all'||it.mode===F.mode)&&(!F.hideOut||!isOut(it))&&(!q||[it.name,it.note,CATS[it.cat],nm(it.owner),prof(it.owner).team].join(' ').toLowerCase().includes(q)));
+  const people=Object.values(shelves).filter(s=>(s.items||[]).length).length;
+  const noProf=me&&ready&&!(shelves[me]&&((shelves[me].items||[]).length||shelves[me].profile?.lark||shelves[me].profile?.slack));
+  app.innerHTML=`<div class="intro"><h1>Anh em có gì, chia sẻ nấy</h1><div class="count"><b>${items.filter(i=>!isOut(i)).length}</b> món · <b>${people}</b> người đang chia sẻ</div></div>
+  ${noProf?`<div class="notice"><span>Thêm tên Lark/Slack vào hồ sơ để mọi người nhắn bạn được.</span><button class="btn y s" data-go="mine">Cập nhật hồ sơ</button></div>`:''}
   <div class="filters">
     <div class="search"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="Tìm: bấm móng tay, băng dính, siro ho…" value="${esc(F.q)}" aria-label="Tìm đồ"></div>
-    <select id="fm" aria-label="Hình thức"><option value="all">Mọi hình thức</option>${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${F.mode===k?'selected':''}>${v[0]}</option>`).join('')}</select>
-    <label class="tg"><input type="checkbox" id="fa" ${F.avail?'checked':''}> Chỉ món đang sẵn sàng</label>
-    ${me&&ready?`<button class="btn p" data-add>+ Đăng món</button>`:''}
+    <select id="fm" aria-label="Cách chia sẻ" style="width:auto"><option value="all">Mọi cách chia sẻ</option>${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${F.mode===k?'selected':''}>${v}</option>`).join('')}</select>
+    <label class="tg"><input type="checkbox" id="fo" ${F.hideOut?'checked':''}> Ẩn món đã hết</label>
   </div>
   <div class="chips">${[['all','Tất cả'],...Object.entries(CATS)].map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${F.cat===k}">${l}</button>`).join('')}</div>
-  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${items.length?'Không có món nào khớp bộ lọc. Thử bỏ bớt điều kiện.':'Kệ còn trống. Hãy là người đầu tiên đăng một món bạn sẵn lòng chia sẻ.'}</div>`}`;
-  const qi=$('#q');qi.oninput=()=>{F.q=qi.value;const p=qi.selectionStart;renderBrowse(app,allItems());const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:`<div class="empty">${items.length?'Không có món nào khớp. Thử bỏ bớt bộ lọc.':'Kệ còn trống. Nhìn quanh bàn xem có gì chia sẻ được không?'}</div>`}`;
+  const qi=$('#q');qi.oninput=()=>{F.q=qi.value;const p=qi.selectionStart;renderBrowse(app);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
   $('#fm').onchange=e=>{F.mode=e.target.value;render()};
-  $('#fa').onchange=e=>{F.avail=e.target.checked;render()};
+  $('#fo').onchange=e=>{F.hideOut=e.target.checked;render()};
 }
 function card(it){
-  const ex=expired(it);
-  const st=ex?'<span class="st exp">Hết hạn</span>':it.status!=='available'?`<span class="st ${it.status}">${STAT[it.status]}</span>`:'';
   return `<article class="card" tabindex="0" data-open="${esc(it.owner)}|${esc(it.id)}">
-   <div class="ph">${thumb(it)}${st}</div>
-   <div class="cb"><div class="tags"><span class="tag mode">${MODES[it.mode]?.[0]||''}</span><span class="tag">${esc(COND[it.cond]||'')}</span></div>
-   <h3>${esc(it.name)}</h3>
-   ${it.consumable?`<div class="meter ${it.left<30?'low':''}" title="Còn ${+it.left||0}%"><i style="width:${Math.max(0,Math.min(100,+it.left||0))}%"></i></div><small class="hint">Còn khoảng ${+it.left||0}%</small>`:it.qty?`<small class="hint">Số lượng: ${esc(it.qty)}</small>`:''}
-   <p class="meta">${esc(nm(it.owner))}${prof(it.owner).location?' · '+esc(prof(it.owner).location):''}</p></div></article>`;
+   <div class="ph">${thumb(it)}${isOut(it)?'<span class="out">Đã hết</span>':''}</div>
+   <div class="cb"><div class="tags"><span class="tag mode">${esc(MODES[it.mode]||'Chia sẻ')}</span></div>
+   <h3>${esc(it.name)}</h3>${condHtml(it)}
+   <div class="who">${esc(nm(it.owner))}</div></div></article>`;
 }
-
 function renderMine(app){
-  if(!me){app.innerHTML=`<div class="empty">Cần đăng nhập claude.ai trong tổ chức để tạo hồ sơ.</div>`;return}
-  const p=prof(me),its=(shelves[me]&&shelves[me].items)||[];
+  if(!me){app.innerHTML=`<div class="empty" style="margin-top:28px">Cần đăng nhập claude.ai trong tổ chức để tạo hồ sơ.</div>`;return}
+  const p=prof(me),its=((shelves[me]&&shelves[me].items)||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
   app.innerHTML=`<div class="two">
-   <form class="panel" id="pf"><h2>Hồ sơ của tôi</h2>
-    <div class="owner" style="margin-top:0"><div class="av">${esc((nm(me)[0]||'?').toUpperCase())}</div><div><b>${esc(nm(me))}</b><div class="hint">Tên lấy từ tài khoản của bạn</div></div></div>
-    <label class="f"><span>Phòng ban / team</span><input type="text" name="team" maxlength="60" value="${esc(p.team)}" placeholder="VD: Production, Marketing"></label>
-    <label class="f"><span>Chỗ ngồi / nơi lấy đồ</span><input type="text" name="location" maxlength="80" value="${esc(p.location)}" placeholder="VD: Tầng 5, bàn gần cửa sổ"></label>
-    <label class="f"><span>Cách liên hệ</span><input type="text" name="contact" maxlength="80" value="${esc(p.contact)}" placeholder="VD: Zalo/Teams, máy lẻ 512"></label>
-    <label class="f"><span>Giờ tiện nhận / trả đồ</span><input type="text" name="hours" maxlength="80" value="${esc(p.hours)}" placeholder="VD: 9h–17h, trừ giờ họp sáng thứ Hai"></label>
-    <label class="f"><span>Vài dòng giới thiệu</span><textarea name="bio" rows="2" maxlength="200">${esc(p.bio)}</textarea></label>
+   <form class="panel" id="pf"><h2>${esc(nm(me))}</h2>
+    <label class="f"><span>Tên trên Lark</span><input type="text" name="lark" maxlength="60" value="${esc(p.lark)}" placeholder="VD: Minh Phạm"></label>
+    <label class="f"><span>Tên trên Slack</span><input type="text" name="slack" maxlength="60" value="${esc(p.slack)}" placeholder="VD: @minhpn"></label>
+    <label class="f"><span>Avatar của bạn trông thế nào?</span><input type="text" name="avatar" maxlength="80" value="${esc(p.avatar)}" placeholder="VD: con mèo cam đeo kính"><small>Để mọi người tìm đúng bạn trong danh sách chat</small></label>
+    <div class="row2"><label class="f"><span>Team</span><input type="text" name="team" maxlength="40" value="${esc(p.team)}" placeholder="VD: Production"></label>
+    <label class="f"><span>Chỗ ngồi</span><input type="text" name="location" maxlength="60" value="${esc(p.location)}" placeholder="VD: Tầng 5"></label></div>
     <button class="btn p" ${ready?'':'disabled'}>Lưu hồ sơ</button>
    </form>
-   <section><div class="filters" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Món tôi đang chia sẻ (${its.length})</h2><button class="btn p" data-add ${ready?'':'disabled'}>+ Đăng món</button></div>
-    ${its.length?`<div class="list">${its.slice().sort((a,b)=>(b.created||0)-(a.created||0)).map(it=>`<div class="li"><div class="th">${thumb(it)}</div>
-      <div><h4>${esc(it.name)}</h4><p>${MODES[it.mode]?.[0]||''} · ${expired(it)?'<b style="color:var(--warn)">Hết hạn</b>':STAT[it.status]||''}${it.consumable?' · còn '+(+it.left||0)+'%':''}</p></div>
-      <div class="acts"><select data-st="${esc(it.id)}" aria-label="Trạng thái">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${it.status===k?'selected':''}>${v}</option>`).join('')}</select>
-      <button class="btn ghost" data-edit="${esc(it.id)}">Sửa</button><button class="btn d" data-del="${esc(it.id)}">Xóa</button></div></div>`).join('')}</div>`
-    :`<div class="empty">Chưa có món nào. Nhìn quanh bàn: kéo, băng dính, sạc dự phòng, thuốc còn dư… món nào bạn sẵn lòng cho mượn?</div>`}
+   <section><div class="filters" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Đồ tôi chia sẻ (${its.length})</h2><button class="btn p" data-add ${ready?'':'disabled'}>+ Đăng món</button></div>
+    ${its.length?`<div class="list">${its.map(it=>`<div class="li"><div class="th">${thumb(it)}</div>
+      <div><h4>${esc(it.name)}</h4><p>${esc(MODES[it.mode]||'')} · ${esc(cond(it).label)}</p></div>
+      <div class="acts"><button class="btn s" data-edit="${esc(it.id)}">Sửa</button><button class="btn d s" data-del="${esc(it.id)}">Xóa</button></div></div>`).join('')}</div>`
+    :`<div class="empty">Chưa có món nào. Kéo, băng dính, sạc dự phòng, thuốc còn dư… món nào bạn sẵn lòng chia sẻ?</div>`}
    </section></div>`;
-  $('#pf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));saveShelf(c=>{c.profile={team:d.team.trim(),location:d.location.trim(),contact:d.contact.trim(),hours:d.hours.trim(),bio:d.bio.trim()}}).then(()=>toast('Đã lưu hồ sơ'))};
-  app.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>saveShelf(c=>{const it=c.items.find(i=>i.id===s.dataset.st);if(it)it.status=s.value}));
-}
-
-function renderReqs(app){
-  if(!me){app.innerHTML=`<div class="empty">Cần đăng nhập để xem yêu cầu.</div>`;return}
-  const inc=reqs.filter(r=>r.owner===me).sort((a,b)=>b.created-a.created),out=reqs.filter(r=>r.requester===me).sort((a,b)=>b.created-a.created);
-  const row=(r,mineSide)=>{const it=(shelves[r.owner]?.items||[]).find(i=>i.id===r.itemId)||{name:r.itemName,cat:r.cat};
-    let a='';
-    if(mineSide&&r.status==='pending')a=`<button class="btn ok" data-acc="${esc(r.id)}">Đồng ý</button><button class="btn ghost" data-dec="${esc(r.id)}">Từ chối</button>`;
-    if(mineSide&&r.status==='accepted'&&r.mode==='lend')a=`<button class="btn ok" data-ret="${esc(r.id)}">Đã nhận lại</button>`;
-    if(!mineSide&&r.status==='pending')a=`<button class="btn ghost" data-can="${esc(r.id)}">Hủy</button>`;
-    const who=mineSide?r.requester:r.owner,pp=prof(who);
-    return `<div class="li"><div class="th">${thumb(it)}</div><div><h4>${esc(r.itemName)} <span class="rs ${r.status}">${RST[r.status]||''}</span></h4>
-     <p>${mineSide?'Từ':'Gửi'} <b>${esc(nm(who))}</b>${pp.team?' ('+esc(pp.team)+')':''} · ${MODES[r.mode]?.[0]||''} · ${ago(r.created)}</p>
-     ${r.msg?`<p>“${esc(r.msg)}”</p>`:''}${r.status==='accepted'&&!mineSide?`<p>Liên hệ: ${esc(pp.contact||'chưa ghi')} · Lấy ở: ${esc(it.where||pp.location||'hỏi chủ đồ')}</p>`:''}</div>
-     <div class="acts">${a}</div></div>`};
-  app.innerHTML=`<h2 class="sec" style="margin-top:0">Người khác xin / mượn đồ của tôi</h2>${inc.length?`<div class="list">${inc.map(r=>row(r,true)).join('')}</div>`:'<div class="empty">Chưa có yêu cầu nào.</div>'}
-  <h2 class="sec">Tôi đã gửi yêu cầu</h2>${out.length?`<div class="list">${out.map(r=>row(r,false)).join('')}</div>`:'<div class="empty">Bạn chưa xin hay mượn món nào.</div>'}`;
+  $('#pf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k in d)d[k]=d[k].trim();
+    saveShelf(c=>{c.profile={...c.profile,...d}}).then(ok=>ok&&toast('Đã lưu hồ sơ'))};
 }
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');
 function openDlg(title,body){dlg.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="x" data-close aria-label="Đóng">×</button></div><div class="db">${body}</div>`;if(!dlg.open)dlg.showModal()}
-
+function contactRow(label,v){return v?`<div class="ct"><span class="k">${label}</span><span>${esc(v)}</span><button class="btn s" data-copy="${esc(v)}">Copy</button></div>`:''}
 function openItem(owner,id){
   const it=(shelves[owner]?.items||[]).find(i=>i.id===id);if(!it)return;
-  const p=prof(owner),ex=expired(it),mine=owner===me;
-  const pending=reqs.find(r=>r.itemId===id&&r.requester===me&&r.status==='pending');
-  const can=!mine&&me&&ready&&it.status==='available'&&!ex&&!pending;
-  const rows=[['Hình thức',`${MODES[it.mode]?.[0]} — ${MODES[it.mode]?.[1]}`],['Tình trạng',COND[it.cond]],['Trạng thái',ex?'Đã quá hạn dùng':STAT[it.status]],
-    it.consumable?['Còn lại',`khoảng ${+it.left||0}%`]:null,it.qty?['Số lượng',it.qty]:null,it.mode==='lend'&&it.days?['Mượn tối đa',it.days+' ngày']:null,
-    it.expiry?['Hạn sử dụng',fmtDate(it.expiry)]:null,['Cách lấy / nơi lấy',it.where||p.location||'Liên hệ chủ đồ'],['Khi nào có thể',it.when||p.hours||'Liên hệ chủ đồ'],it.note?['Ghi chú',it.note]:null,['Đăng',ago(it.created)]].filter(Boolean);
+  const p=prof(owner),c=cond(it);
   openDlg(it.name,`<div class="dimg">${it.photo?`<img src="/_blob/${encodeURIComponent(it.photo)}" alt="${esc(it.name)}">`:icon(it.cat,90)}</div>
-   <table class="kv">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>
-   ${it.cat==='health'||it.cat==='food'?`<div class="care">${it.cat==='health'?'Thuốc: kiểm tra hạn dùng, ngày mở nắp và hỏi ý kiến dược sĩ hoặc bác sĩ trước khi dùng. Chia sẻ thuốc không thay thế cho việc khám.':'Đồ ăn uống: kiểm tra hạn dùng và tình trạng bao bì trước khi dùng.'}</div>`:''}
-   <div class="owner"><div class="av">${esc((nm(owner)[0]||'?').toUpperCase())}</div><div><b>${esc(nm(owner))}</b><div class="hint">${esc([p.team,p.location].filter(Boolean).join(' · ')||'Chưa cập nhật hồ sơ')}</div>${p.contact?`<div class="hint">Liên hệ: ${esc(p.contact)}</div>`:''}</div></div>
-   ${mine?`<div class="foot"><button class="btn p" data-edit="${esc(id)}">Sửa món này</button></div>`:
-     pending?`<p class="hint">Bạn đã gửi yêu cầu, đang chờ ${esc(nm(owner))} phản hồi.</p>`:
-     can?`<form id="rf"><label class="f"><span>Lời nhắn cho ${esc(nm(owner))}</span><textarea name="msg" rows="2" maxlength="300" placeholder="VD: Cho em mượn đến chiều nay nhé, 5h em trả"></textarea></label><div class="foot"><button class="btn p">${it.mode==='lend'?'Xin mượn':it.mode==='spot'?'Hẹn qua dùng':'Xin món này'}</button></div></form>`:
-     `<p class="hint">${!me?'Đăng nhập để gửi yêu cầu.':ex?'Món này đã quá hạn dùng nên không nhận yêu cầu.':'Món này hiện chưa sẵn sàng.'}</p>`}`);
-  const rf=$('#rf');if(rf)rf.onsubmit=async e=>{e.preventDefault();const b=rf.querySelector('button');b.disabled=true;
-    const r={itemId:id,itemName:it.name,cat:it.cat,mode:it.mode,owner,requester:me,msg:new FormData(rf).get('msg').trim(),status:'pending',created:Date.now(),updated:Date.now()};
-    try{await db.collection('requests').doc(rid()).set(r);dlg.close();toast('Đã gửi yêu cầu tới '+nm(owner))}catch(err){b.disabled=false;toast('Gửi không được: '+(err.message||err))}};
+   <dl class="kv"><dt>Tình trạng</dt><dd>${esc(c.full||c.label)}</dd><dt>Cách chia sẻ</dt><dd>${esc(MODES[it.mode]||'')}</dd><dt>Loại</dt><dd>${esc(CATS[it.cat]||'Khác')}</dd>${it.note?`<dt>Ghi chú</dt><dd>${esc(it.note)}</dd>`:''}</dl>
+   ${it.cat==='health'?'<p class="hint">Thuốc: kiểm tra hạn dùng và hỏi dược sĩ hoặc bác sĩ trước khi dùng.</p>':''}
+   <div class="owner"><b>${esc(nm(owner))}</b>${p.team||p.location?`<div class="hint">${esc([p.team,p.location].filter(Boolean).join(' · '))}</div>`:''}
+    ${contactRow('Lark',p.lark)}${contactRow('Slack',p.slack)}
+    ${p.avatar?`<div class="ct"><span class="k">Avatar</span><span>${esc(p.avatar)}</span></div>`:''}
+    ${!p.lark&&!p.slack?'<p class="hint" style="margin:8px 0 0">Chưa ghi Lark/Slack, tìm theo tên ở trên nhé.</p>':''}</div>
+   ${owner===me?`<div class="foot"><button class="btn p" data-edit="${esc(id)}">Sửa món này</button></div>`:''}`);
 }
-
 function openEdit(id){
-  const it=id?(shelves[me]?.items||[]).find(i=>i.id===id):{cat:'tool',cond:'good',mode:'lend',status:'available',left:100};
-  if(!it)return;let photo=it.photo||'';
+  const it=id?(shelves[me]?.items||[]).find(i=>i.id===id):{cat:'tool',mode:'lend',cond:'forever',v2:true};
+  if(!it)return;let photo=it.photo||'';const ck=condKey(it);
   openDlg(id?'Sửa món':'Đăng món mới',`<form id="ef">
-   <div class="dimg" id="pv">${photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:icon(it.cat,80)}</div>
-   ${assets?`<label class="f"><span>Ảnh (không bắt buộc)</span><input type="file" id="pi" accept="image/*"></label>`:`<p class="hint">Tài khoản của bạn chưa được phép tải ảnh; món sẽ hiện bằng biểu tượng theo loại.</p>`}
-   <label class="f"><span>Tên món *</span><input type="text" name="name" required maxlength="80" value="${esc(it.name)}" placeholder="VD: Siro ho Prospan 100ml"></label>
+   <label class="f"><span>Tên món *</span><input type="text" name="name" required maxlength="80" value="${esc(it.name)}" placeholder="VD: Bấm móng tay, siro ho, băng dính"></label>
    <div class="row2"><label class="f"><span>Loại</span><select name="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${it.cat===k?'selected':''}>${v}</option>`).join('')}</select></label>
-   <label class="f"><span>Tình trạng</span><select name="cond">${Object.entries(COND).map(([k,v])=>`<option value="${k}" ${it.cond===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
-   <label class="f"><span>Hình thức chia sẻ</span><select name="mode" id="md">${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${it.mode===k?'selected':''}>${v[0]} — ${v[1]}</option>`).join('')}</select></label>
-   <label class="tg"><input type="checkbox" name="consumable" id="cs" ${it.consumable?'checked':''}> Đồ dùng dần (thuốc, băng dính, dầu gió…) — ghi phần còn lại</label>
-   <div class="row2"><label class="f" id="lw"><span>Còn lại: <b id="lv">${+it.left||0}%</b></span><input type="range" name="left" min="0" max="100" step="5" value="${+it.left||0}"></label>
-   <label class="f"><span>Số lượng</span><input type="text" name="qty" maxlength="30" value="${esc(it.qty)}" placeholder="VD: 1 cái, 3 cuộn"></label></div>
-   <div class="row2"><label class="f" id="dw"><span>Mượn tối đa (ngày)</span><input type="number" name="days" min="1" max="60" value="${esc(it.days||'')}" placeholder="VD: 3"></label>
-   <label class="f"><span>Hạn sử dụng</span><input type="date" name="expiry" value="${esc(it.expiry)}"><small>Cho thuốc, đồ ăn</small></label></div>
-   <label class="f"><span>Cách lấy / nơi lấy</span><input type="text" name="where" maxlength="120" value="${esc(it.where)}" placeholder="VD: Ngăn kéo bàn tôi, tầng 5 — cứ lấy rồi nhắn tôi"></label>
-   <label class="f"><span>Khi nào có thể</span><input type="text" name="when" maxlength="120" value="${esc(it.when)}" placeholder="VD: Giờ hành chính; cuối tuần thì không"></label>
-   <label class="f"><span>Ghi chú</span><textarea name="note" rows="2" maxlength="300" placeholder="VD: Đã mở nắp ngày 20/11, bảo quản nơi khô ráo">${esc(it.note)}</textarea></label>
-   <label class="f"><span>Trạng thái</span><select name="status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${it.status===k?'selected':''}>${v}</option>`).join('')}</select></label>
-   <div class="foot"><button type="button" class="btn ghost" data-close>Hủy</button><button class="btn p" id="sv">${id?'Lưu thay đổi':'Đăng lên kệ'}</button></div></form>`);
-  const ef=$('#ef'),cs=$('#cs'),md=$('#md'),sync=()=>{$('#lw').style.display=cs.checked?'':'none';$('#dw').style.display=md.value==='lend'?'':'none'};
-  cs.onchange=sync;md.onchange=sync;sync();
-  ef.left.oninput=()=>$('#lv').textContent=ef.left.value+'%';
-  const pi=$('#pi');if(pi)pi.onchange=async()=>{const f=pi.files[0];if(!f)return;const sv=$('#sv');sv.disabled=true;$('#pv').innerHTML='<span class="hint">Đang tải ảnh…</span>';
-    try{const blob=await shrink(f);const r=await assets.upload(blob);photo=r.id;$('#pv').innerHTML=`<img src="${esc(r.url)}" alt="">`}catch(e){toast('Không tải được ảnh: '+(e.message||e));$('#pv').innerHTML=icon(ef.cat.value,80)}sv.disabled=false};
+   <label class="f"><span>Cách chia sẻ</span><select name="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${it.mode===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
+   <label class="f"><span>Tình trạng</span><select name="cond" id="cd">
+     <optgroup label="Vui vui">${Object.entries(FUN).map(([k,v])=>`<option value="${k}" ${ck===k?'selected':''}>${v}</option>`).join('')}</optgroup>
+     <optgroup label="Còn lại bao nhiêu">${PCTS.map(n=>`<option value="${n}" ${ck===String(n)?'selected':''}>${n===0?'Đã hết (0%)':n+'%'}</option>`).join('')}</optgroup>
+     <option value="custom" ${ck==='custom'?'selected':''}>Tự điền…</option></select>
+     <small>Đồ dùng mãi như bấm móng tay: chọn "vĩnh cửu"</small></label>
+   <label class="f" id="cw"><span>Mô tả tình trạng của bạn</span><input type="text" name="condText" maxlength="50" value="${esc(it.condText)}" placeholder="VD: Còn nửa chai, mùi dâu"></label>
+   <label class="f"><span>Ghi chú (không bắt buộc)</span><textarea name="note" rows="2" maxlength="200" placeholder="VD: Để ở ngăn bàn, cứ lấy rồi nhắn mình">${esc(it.note)}</textarea></label>
+   ${assets?`<label class="f"><span>Ảnh (không bắt buộc)</span><input type="file" id="pi" accept="image/*"></label><div class="th" id="pv" style="width:80px;height:80px">${photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:icon(it.cat,40)}</div>`:''}
+   <div class="foot"><button type="button" class="btn" data-close>Hủy</button><button class="btn p" id="sv">${id?'Lưu':'Đăng lên kệ'}</button></div></form>`);
+  const ef=$('#ef'),cd=$('#cd'),sync=()=>{$('#cw').style.display=cd.value==='custom'?'':'none'};cd.onchange=sync;sync();
+  const pi=$('#pi');if(pi)pi.onchange=async()=>{const f=pi.files[0];if(!f)return;const sv=$('#sv');sv.disabled=true;$('#pv').innerHTML='<span class="hint">…</span>';
+    try{const r=await assets.upload(await shrink(f));photo=r.id;$('#pv').innerHTML=`<img src="${esc(r.url)}" alt="">`}catch(e){toast('Không tải được ảnh');$('#pv').innerHTML=icon(ef.cat.value,40)}sv.disabled=false};
   ef.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ef));
-    const data={name:d.name.trim(),cat:d.cat,cond:d.cond,mode:d.mode,consumable:!!d.consumable,left:+d.left||0,qty:d.qty.trim(),days:d.mode==='lend'?(+d.days||''):'',expiry:d.expiry||'',where:d.where.trim(),when:d.when.trim(),note:d.note.trim(),status:d.status,photo};
+    const data={name:d.name.trim(),cat:d.cat,mode:d.mode,cond:d.cond,condText:d.cond==='custom'?d.condText.trim():'',note:d.note.trim(),photo,v2:true};
     if(!data.name)return;
-    saveShelf(c=>{if(id){const i=c.items.findIndex(x=>x.id===id);if(i>=0)c.items[i]={...c.items[i],...data}}else c.items.push({id:rid(),created:Date.now(),...data})}).then(()=>{dlg.close();toast(id?'Đã cập nhật':'Đã đăng lên kệ chung')})};
+    saveShelf(c=>{if(id){const i=c.items.findIndex(x=>x.id===id);if(i>=0){const o=c.items[i];c.items[i]={id:o.id,created:o.created,...data}}}else c.items.push({id:rid(),created:Date.now(),...data})})
+      .then(ok=>{if(ok){dlg.close();toast(id?'Đã cập nhật':'Đã đăng lên kệ')}})};
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('ảnh lỗi')),'image/jpeg',.82);URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error('Không đọc được ảnh'));img.src=URL.createObjectURL(file)})}
-
-function confirmDlg(text,ok){openDlg('Xác nhận',`<p>${esc(text)}</p><div class="foot"><button class="btn ghost" data-close>Thôi</button><button class="btn d" id="cf">Đồng ý</button></div>`);$('#cf').onclick=()=>{dlg.close();ok()}}
-
-async function setReq(id,status,after){const r=reqs.find(x=>x.id===id);if(!r)return;
-  try{await db.doc('requests/'+id).update({status,updated:Date.now()});if(after)await after(r);toast('Đã cập nhật')}catch(e){toast('Không cập nhật được: '+(e.message||e))}}
+function confirmDlg(text,ok){openDlg('Xác nhận',`<p>${esc(text)}</p><div class="foot"><button class="btn" data-close>Thôi</button><button class="btn d" id="cf">Xóa</button></div>`);$('#cf').onclick=()=>{dlg.close();ok()}}
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-open],[data-go]');if(!t)return;
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-open]');if(!t)return;
   if(t.matches('[data-close]'))return dlg.close();
   if(t.dataset.go)return location.hash=t.dataset.go;
   if(t.dataset.open){const[o,i]=t.dataset.open.split('|');return openItem(o,i)}
   if(t.dataset.cat){F.cat=t.dataset.cat;return render()}
+  if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Đã copy: '+t.dataset.copy)}catch(err){toast('Không copy được, hãy chọn chữ để copy')}return}
   if(t.hasAttribute('data-add'))return openEdit(null);
   if(t.dataset.edit)return openEdit(t.dataset.edit);
-  if(t.dataset.del){const it=shelves[me]?.items.find(i=>i.id===t.dataset.del);return confirmDlg(`Xóa "${it?.name}" khỏi kệ?`,()=>saveShelf(c=>{c.items=c.items.filter(i=>i.id!==t.dataset.del)}).then(()=>toast('Đã xóa')))}
-  if(t.dataset.acc)return setReq(t.dataset.acc,'accepted',r=>{if(r.mode==='lend'||r.mode==='give')return saveShelf(c=>{const it=c.items.find(i=>i.id===r.itemId);if(it){it.status=r.mode==='lend'?'lent':'gone';it.borrower=r.requester}})});
-  if(t.dataset.dec)return setReq(t.dataset.dec,'declined');
-  if(t.dataset.ret)return setReq(t.dataset.ret,'returned',r=>saveShelf(c=>{const it=c.items.find(i=>i.id===r.itemId);if(it){it.status='available';delete it.borrower}}));
-  if(t.dataset.can)return setReq(t.dataset.can,'cancelled');
+  if(t.dataset.del){const id=t.dataset.del,it=shelves[me]?.items.find(i=>i.id===id);return confirmDlg(`Xóa "${it?.name}" khỏi kệ?`,()=>saveShelf(c=>{c.items=c.items.filter(i=>i.id!==id)}).then(ok=>ok&&toast('Đã xóa')))}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open){const[o,i]=e.target.dataset.open.split('|');openItem(o,i)}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-function route(){const h=location.hash.slice(1);view=['browse','mine','requests'].includes(h)?h:'browse';render()}
+function route(){view=location.hash.slice(1)==='mine'?'mine':'browse';render()}
 addEventListener('hashchange',route);route();
 
 /* ---------- data ---------- */
 (async()=>{
-  const timer=setTimeout(()=>{if(!ready){render.msg='Chưa kết nối được dữ liệu chung. Hãy mở trang này trên claude.ai khi đã đăng nhập.';render()}},10000);
-  if(!window.claude||!window.claude.use){render.msg='Trang cần được mở trên claude.ai để dùng dữ liệu chung.';return render()}
+  const timer=setTimeout(()=>{if(!ready){render.msg='Chưa kết nối được dữ liệu chung. Hãy mở trang trên claude.ai khi đã đăng nhập.';render()}},10000);
+  if(!window.claude||!window.claude.use){clearTimeout(timer);render.msg='Trang cần được mở trên claude.ai để dùng dữ liệu chung.';return render()}
   db=await claude.use('db');user=await claude.use('user');
-  if(!db){clearTimeout(timer);db=null;render.msg='Cần đăng nhập claude.ai trong tổ chức để xem kệ đồ.';return render()}
+  if(!db){clearTimeout(timer);render.msg='Cần đăng nhập claude.ai trong tổ chức để xem kệ đồ.';return render()}
   try{me=user?await user.id():null}catch(e){me=null}
   claude.use('assets').then(a=>{assets=a}).catch(()=>{});
   db.collection('shelves').onSnapshot(s=>{clearTimeout(timer);const n={};s.docs.forEach(d=>{n[d.id]=d.data()});shelves=n;if(!(s.metadata&&s.metadata.fromCache))ready=true;render();resolveNames()},
     err=>{clearTimeout(timer);toast('Lỗi tải dữ liệu: '+(err.message||err))});
-  db.collection('requests').onSnapshot(s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()}));render();resolveNames()},()=>{});
 })();
 }
 </script>
