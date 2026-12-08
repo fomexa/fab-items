@@ -25,7 +25,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top{display:flex;align-items:center;gap:12px 20px;min-height:64px;flex-wrap:wrap;padding-block:8px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.top{position:relative}.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;background:none;border:0;padding:4px 6px 4px 0;cursor:pointer;min-height:44px;color:var(--ink)}
+.bub{position:absolute;top:calc(100% - 4px);left:max(4vw,16px);background:var(--yellow);color:#182020;border:1.5px solid var(--outline);box-shadow:3px 3px 0 var(--outline);border-radius:14px;padding:10px 14px;font-weight:700;max-width:min(340px,90vw);z-index:6;animation:pop .2s ease-out}
+.bub::before{content:"";position:absolute;top:-8px;left:22px;width:12px;height:12px;background:var(--yellow);border-left:1.5px solid var(--outline);border-top:1.5px solid var(--outline);transform:rotate(45deg)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
 nav{display:flex;gap:4px;margin-inline-start:auto}
 nav a{color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 nav a[aria-current]{background:var(--peach)}
@@ -128,14 +131,14 @@ dialog::backdrop{background:rgba(24,32,32,.45)}
 .toast.on{opacity:1}
 .hint{font-size:13px;color:var(--mute)}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.top{gap:8px}.logo{font-size:17px}nav{margin:0;width:100%;order:3}nav a{flex:1;padding:9px 6px}.top>.btn{margin-inline-start:auto;order:2;min-height:40px;padding:6px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px}.cb h3{font-size:15px}.row2{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:48px minmax(0,1fr)}.th{width:48px;height:48px}.li .acts{grid-column:1/-1}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}.sum{gap:8px}.sum div{padding:10px}.sum b{font-size:22px}.notes{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.card,.btn{transition:none}}
+@media(max-width:600px){.top{gap:8px}.logo{font-size:17px}nav{margin:0;width:100%;order:3}nav a{flex:1;padding:9px 4px;font-size:14px}.top>.btn{margin-inline-start:auto;order:2;min-height:40px;padding:6px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cb{padding:10px}.cb h3{font-size:15px}.row2{grid-template-columns:minmax(0,1fr)}.li{grid-template-columns:48px minmax(0,1fr)}.th{width:48px;height:48px}.li .acts{grid-column:1/-1}.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}.sum{gap:8px}.sum div{padding:10px}.sum b{font-size:22px}.notes{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card,.btn{transition:none}.bub{animation:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap top">
-  <div class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25C5 13 13 5 27 5c0 14-8 22-20 22z" fill="#f39237" stroke="#182020" stroke-width="1.5"/><path d="M7 25C11 19 15 15 21 11" fill="none" stroke="#182020" stroke-width="1.5"/><path d="M13 13l2 3-3 1" fill="#fcf9f3" stroke="#182020" stroke-width="1.2"/></svg>Lá rách đùm lá rách</div>
-  <nav id="nav"><a href="#browse" data-v="browse">Kệ chung</a><a href="#mine" data-v="mine">Đồ của tôi</a><a href="#reg" data-v="reg">Reg <span class="badge" id="nb" hidden></span></a></nav>
+  <button class="logo" id="logo" type="button" aria-describedby="bub"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25C5 13 13 5 27 5c0 14-8 22-20 22z" fill="#f39237" stroke="#182020" stroke-width="1.5"/><path d="M7 25C11 19 15 15 21 11" fill="none" stroke="#182020" stroke-width="1.5"/><path d="M13 13l2 3-3 1" fill="#fcf9f3" stroke="#182020" stroke-width="1.2"/></svg>Lá rách đùm lá rách</button><div class="bub" id="bub" role="status" hidden>ae như thể chân tay mũi miệng hãy cíu nhao</div>
+  <nav id="nav"><a href="#browse" data-v="browse">Kệ chung</a><a href="#mine" data-v="mine">Đồ của tôi</a><a href="#profile" data-v="profile">Profile</a><a href="#reg" data-v="reg">Reg <span class="badge" id="nb" hidden></span></a></nav>
   <button class="btn p" data-add hidden id="topAdd">+ Đăng món</button>
 </div></header>
 <main class="wrap" id="app"><div class="empty" style="margin-top:28px">Đang tải…</div></main>
@@ -222,7 +225,7 @@ function render(force){
   if(!force&&a&&app.contains(a)&&a.matches('input:not([type=checkbox]),textarea,select')&&view!=='browse'){render.pending=true;return}
   render.pending=false;
   if(!ready&&!Object.keys(shelves).length){app.innerHTML=`<div class="empty" style="margin-top:28px">${esc(render.msg||'Đang tải…')}</div>`;return}
-  view==='mine'?renderMine(app):view==='reg'?renderReg(app):renderBrowse(app);
+  view==='mine'?renderMine(app):view==='profile'?renderProfile(app):view==='reg'?renderReg(app):renderBrowse(app);
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{if(render.pending&&!dlg.open)render()},0));
 
@@ -231,7 +234,7 @@ function renderBrowse(app){
   const list=items.filter(it=>(F.cat==='all'||it.cat===F.cat)&&(F.mode==='all'||it.mode===F.mode)&&(!F.hideOut||!isOut(it))&&(!q||[it.name,it.note,modeLabel(it),CATS[it.cat],nm(it.owner),prof(it.owner).team].join(' ').toLowerCase().includes(q)));
   const people=Object.values(shelves).filter(s=>(s.items||[]).length).length;
   const noProf=me&&ready&&!(shelves[me]&&((shelves[me].items||[]).length||shelves[me].profile?.lark||shelves[me].profile?.slack));
-  app.innerHTML=`${noProf?`<div class="notice"><span>Thêm tên Lark/Slack vào hồ sơ để mọi người nhắn bạn được.</span><button class="btn y s" data-go="mine">Cập nhật hồ sơ</button></div>`:''}
+  app.innerHTML=`${noProf?`<div class="notice"><span>Thêm tên Lark/Slack vào hồ sơ để mọi người nhắn bạn được.</span><button class="btn y s" data-go="profile">Cập nhật Profile</button></div>`:''}
   <div class="filters">
     <div class="search"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="q" type="search" placeholder="Tìm: bấm móng tay, băng dính, siro ho…" value="${esc(F.q)}" aria-label="Tìm đồ"></div>
     <select id="fm" aria-label="Cách chia sẻ" style="width:auto"><option value="all">Mọi cách chia sẻ</option>${Object.entries({...MODES,custom:'Kiểu tự chế'}).map(([k,v])=>`<option value="${k}" ${F.mode===k?'selected':''}>${v}</option>`).join('')}</select>
@@ -251,10 +254,10 @@ function card(it){
    <h3>${esc(it.name)}</h3>${condHtml(it)}
    <div class="who">${esc(nm(it.owner))}</div></div></article>`;
 }
-function renderMine(app){
-  if(!me){app.innerHTML=`<div class="empty" style="margin-top:28px">Cần đăng nhập claude.ai trong tổ chức để tạo hồ sơ.</div>`;return}
-  const p=prof(me),its=((shelves[me]&&shelves[me].items)||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
-  app.innerHTML=`<div class="two">
+function renderProfile(app){
+  if(!me){app.innerHTML=`<div class="empty" style="margin-top:28px">Cần đăng nhập claude.ai trong tổ chức để tạo Profile.</div>`;return}
+  const p=prof(me);
+  app.innerHTML=`<div style="max-width:560px;padding-top:24px">
    <form class="panel" id="pf"><h2>${esc(nm(me))}</h2>
     <label class="f"><span>Tên hiển thị</span><input type="text" name="displayName" maxlength="40" value="${esc(p.displayName)}" placeholder="${esc(names[me]||'Tên của bạn')}"><small>Để trống thì dùng tên tài khoản${names[me]?' ('+esc(names[me])+')':''}</small></label>
     <label class="f"><span>Tên trên Lark</span><input type="text" name="lark" maxlength="60" value="${esc(p.lark)}" placeholder="VD: Minh Phạm"></label>
@@ -262,21 +265,24 @@ function renderMine(app){
     <label class="f"><span>Avatar của bạn trông thế nào?</span><input type="text" name="avatar" maxlength="80" value="${esc(p.avatar)}" placeholder="VD: con mèo cam đeo kính"><small>Để mọi người tìm đúng bạn trong danh sách chat</small></label>
     <div class="row2"><label class="f"><span>Team</span><input type="text" name="team" maxlength="40" value="${esc(p.team)}" placeholder="VD: Production"></label>
     <label class="f"><span>Chỗ ngồi</span><input type="text" name="location" maxlength="60" value="${esc(p.location)}" placeholder="VD: Tầng 5"></label></div>
-    <button class="btn p" id="ps" ${ready&&!profSaved?'':'disabled'}>${profSaved?'Đã lưu':'Lưu hồ sơ'}</button>
-   </form>
-   <section><div class="filters" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Đồ tôi chia sẻ (${its.length})</h2><button class="btn p" data-add ${ready?'':'disabled'}>+ Đăng món</button></div>
+    <button class="btn p" id="ps" ${ready&&!profSaved?'':'disabled'}>${profSaved?'Đã lưu':'Lưu Profile'}</button>
+   </form></div>`;
+  const pf=$('#pf'),ps=$('#ps');
+  pf.oninput=()=>{if(profSaved){profSaved=false;ps.disabled=!ready;ps.textContent='Lưu Profile'}};
+  pf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(pf));for(const k in d)d[k]=d[k].trim();
+    ps.disabled=true;ps.textContent='Đang lưu…';
+    saveShelf(c=>{c.profile={...c.profile,...d}}).then(ok=>{const b=$('#ps');if(ok)profSaved=true;if(b){b.textContent=ok?'Đã lưu':'Lưu Profile';b.disabled=!!ok}})};
+}
+function renderMine(app){
+  if(!me){app.innerHTML=`<div class="empty" style="margin-top:28px">Cần đăng nhập claude.ai trong tổ chức để đăng đồ.</div>`;return}
+  const its=((shelves[me]&&shelves[me].items)||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
+  app.innerHTML=`<section style="padding-top:24px"><div class="filters" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Đồ tôi chia sẻ (${its.length})</h2><button class="btn p" data-add ${ready?'':'disabled'}>+ Đăng món</button></div>
     ${its.length?`<div class="list">${its.map(it=>`<div class="li"><div class="th">${thumb(it)}</div>
       <div><h4>${esc(it.name)}</h4><p>${esc(modeLabel(it))} · ${esc(cond(it).label)}</p></div>
       <div class="acts"><button class="btn s" data-edit="${esc(it.id)}">Sửa</button><button class="btn d s" data-del="${esc(it.id)}">Xóa</button></div></div>`).join('')}</div>`
     :`<div class="empty">Chưa có món nào. Kéo, băng dính, sạc dự phòng, thuốc còn dư… món nào bạn sẵn lòng chia sẻ?</div>`}
-   </section></div>`;
-  const pf=$('#pf'),ps=$('#ps');
-  pf.oninput=()=>{if(profSaved){profSaved=false;ps.disabled=!ready;ps.textContent='Lưu hồ sơ'}};
-  pf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(pf));for(const k in d)d[k]=d[k].trim();
-    ps.disabled=true;ps.textContent='Đang lưu…';
-    saveShelf(c=>{c.profile={...c.profile,...d}}).then(ok=>{const b=$('#ps');if(ok)profSaved=true;if(b){b.textContent=ok?'Đã lưu':'Lưu hồ sơ';b.disabled=!!ok}})};
+   </section>`;
 }
-
 function regCard(r){
   const late=r.gift&&!r.giftDone&&r.due&&r.due<today();
   const st=!r.gift?'':r.giftDone?'<span class="tag ok">Đã tặng</span>':late?'<span class="tag late">Quá hẹn</span>':'<span class="tag wait">Chưa tặng</span>';
@@ -299,7 +305,7 @@ function renderReg(app){
   const tabs=[['gift','Quà hẹn',owe.length+wait.length],['recv','Được Reg',recv.length],['sent','Đã Reg',sent.length],['pub','Bảng chung',pub.length]];
   const lists={gift:gifts,recv,sent,pub};
   const emptyMsg={gift:'Chưa có quà hẹn nào. Khi Reg ai đó, bạn có thể tặng kèm một món quà nhỏ.',recv:'Chưa ai Reg bạn. Giúp ai đó một tay hoặc cho mượn đồ xem nào.',sent:'Bạn chưa Reg ai. Hôm nay ai đã giúp bạn?',pub:'Chưa có Reg công khai nào. Mở hàng đi!'};
-  app.innerHTML=`<div class="rhead"><div><h2>Reg — ghi nhận nhau</h2><div class="hint">Cảm ơn người cho mượn đồ, người giúp một tay, người đã cố gắng. Tặng kèm quà nếu muốn.</div></div>
+  app.innerHTML=`<div class="rhead"><div><h2>Reg</h2><div class="hint">đôi nời muốn lói</div></div>
    ${me&&ready?'<button class="btn p" data-newreg>+ Reg một người</button>':''}</div>
    ${me?`<div class="sum"><div><b>${recv.length}</b><span>lần bạn được Reg</span></div><div><b>${owe.length}</b><span>quà bạn hứa, chưa tặng</span></div><div><b>${wait.length}</b><span>quà người khác hứa với bạn</span></div></div>`:''}
    <div class="chips">${tabs.map(([k,l,n])=>`<button class="chip" data-rtab="${k}" aria-pressed="${regTab===k}">${l}${n?' ('+n+')':''}</button>`).join('')}</div>
@@ -394,6 +400,7 @@ function confirmDlg(text,ok){openDlg('Xác nhận',`<p>${esc(text)}</p><div clas
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
+  if(!e.target.closest('#logo,#bub'))$('#bub').hidden=true;
   const t=e.target.closest('button,[data-open]');if(!t||t.dataset.pick)return;
   if(t.matches('[data-close]'))return dlg.close();
   if(t.dataset.go)return location.hash=t.dataset.go;
@@ -410,10 +417,11 @@ document.addEventListener('click',async e=>{
   if(t.dataset.gundo){t.disabled=true;return updateReg(t.dataset.gundo,{giftDone:false,doneAt:null,doneBy:null})}
   if(t.dataset.rdel){const id=t.dataset.rdel;return confirmDlg('Xóa Reg này?',async()=>{try{await db.doc('regs/'+id).delete();toast('Đã xóa')}catch(err){toast('Không xóa được')}})}
 });
+const bub=$('#bub');$('#logo').onclick=()=>{bub.hidden=!bub.hidden;clearTimeout(bub.t);if(!bub.hidden)bub.t=setTimeout(()=>bub.hidden=true,4000)};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open){const[o,i]=e.target.dataset.open.split('|');openItem(o,i)}});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{if(render.pending)render()});
-function route(){const h=location.hash.slice(1);view=['mine','reg'].includes(h)?h:'browse';render(true)}
+function route(){const h=location.hash.slice(1);view=['mine','profile','reg'].includes(h)?h:'browse';render(true)}
 addEventListener('hashchange',route);route();
 
 /* ---------- data ---------- */
