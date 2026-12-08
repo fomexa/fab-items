@@ -167,6 +167,7 @@ dialog::backdrop{background:rgba(24,32,32,.45)}
   <nav id="nav" hidden><a href="#browse" data-v="browse">Của chùa</a><a href="#mine" data-v="mine">My stuff</a><a href="#reg" data-v="reg">Reg cho zui <span class="badge" id="nb" hidden></span></a><a href="#inbox" data-v="inbox">Tin nhắn <span class="badge" id="nbm" hidden></span></a><a href="#profile" data-v="profile" id="navMe">Tôi</a></nav>
   <button class="btn p" data-add hidden id="topAdd">+ Đăng món</button>
 </div></header>
+<div class="wrap"><div class="notice" id="nbar" hidden><span>🔔 Bật thông báo để biết ngay khi có người nhắn tin hoặc Reg bạn, kể cả khi đang ở tab khác.</span><button class="btn p" id="nOn" type="button">Bật thông báo</button><button class="btn s" id="nOff" type="button">Để sau</button></div></div>
 <main class="wrap" id="app"><div class="empty" style="margin-top:28px">Đang tải…</div></main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -230,8 +231,31 @@ const mapReg=r=>({id:r.id,from:r.from_id,to:r.to_id,msg:r.msg,vis:r.vis,itemId:r
 async function loadAll(){
   const[p,i,r,m]=await Promise.all([sb.from('profiles').select('*'),sb.from('items').select('*').order('created_at',{ascending:false}),sb.from('regs').select('*').order('created_at',{ascending:false}),sb.from('messages').select('*').order('created_at',{ascending:true}).limit(5000)]);
   const err=p.error||i.error||r.error||m.error;if(err){toast('Lỗi tải dữ liệu: '+VI_ERR(err.message));return}
-  profiles={};p.data.forEach(x=>profiles[x.id]=x);items=i.data.map(mapItem);regs=r.data.map(mapReg);msgs=m.data.map(mapMsg).sort((a,b)=>a.created-b.created);loaded=true;render();
+  const wasLoaded=loaded,oldM=new Set(msgs.map(x=>x.id)),oldR=new Set(regs.map(x=>x.id));
+  profiles={};p.data.forEach(x=>profiles[x.id]=x);items=i.data.map(mapItem);regs=r.data.map(mapReg);msgs=m.data.map(mapMsg).sort((a,b)=>a.created-b.created);loaded=true;
+  if(wasLoaded)notifyNew(oldM,oldR);render();
 }
+/* ---------- notifications: favicon dot, toast, browser popup ---------- */
+const FAV=document.querySelector('link[rel=icon]'),FAV0=FAV.href;
+const FAV1=FAV0.replace('%3C/svg%3E',"%3Ccircle cx='24' cy='8' r='7' fill='%23e5322d' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
+let favOn=false;const setFav=on=>{if(on!==favOn){favOn=on;FAV.href=on?FAV1:FAV0}};
+const canNotify=()=>'Notification' in window;
+const regSeenKey=()=>'lr_regseen_'+me;
+const newRegs=()=>{const t=+localStorage.getItem(regSeenKey())||0;return regs.filter(r=>r.to===me&&r.created>t).length};
+function pop(title,body,tag,go){
+  if(!document.hidden){toast(title+(body?': '+body.slice(0,80):''));return}
+  if(!canNotify()||Notification.permission!=='granted')return;
+  try{const n=new Notification(title,{body:(body||'').slice(0,140),tag});n.onclick=()=>{focus();go();n.close()}}catch(e){}
+}
+function notifyNew(oldM,oldR){
+  msgs.filter(x=>x.to===me&&!x.read&&!oldM.has(x.id)).forEach(x=>{
+    if(!document.hidden&&view==='inbox'&&chatWith===x.from)return;
+    pop(nm(x.from)+' nhắn bạn',x.body,'m'+x.from,()=>{chatWith=x.from;location.hash='inbox';route()})});
+  regs.filter(r=>r.to===me&&!oldR.has(r.id)).forEach(r=>pop(nm(r.from)+' vừa Reg bạn 🎉',(r.msg||'')+(r.gift?' · Quà: '+r.gift:''),'r'+r.id,()=>{location.hash='reg'}));
+}
+function updNbar(){const b=$('#nbar');b.hidden=!(me&&canNotify()&&Notification.permission==='default'&&!localStorage.getItem('lr_nbar_off'))}
+$('#nOn').onclick=async()=>{await Notification.requestPermission();updNbar();render(true);if(Notification.permission==='granted')toast('Đã bật thông báo')};
+$('#nOff').onclick=()=>{localStorage.setItem('lr_nbar_off','1');updNbar()};
 let reloadT;const reload=()=>{clearTimeout(reloadT);reloadT=setTimeout(loadAll,300)};
 let channel=null;
 function startLive(){if(channel)return;channel=sb.channel('all').on('postgres_changes',{event:'*',schema:'public'},reload).subscribe()}
@@ -239,7 +263,7 @@ const run=async(p)=>{const{error,data}=await p;if(error)throw new Error(VI_ERR(e
 
 /* ---------- auth screen ---------- */
 function renderAuth(app,msg){
-  $('#nav').hidden=true;$('#topAdd').hidden=true;
+  $('#nav').hidden=true;$('#topAdd').hidden=true;$('#nbar').hidden=true;setFav(false);
   const su=authMode==='signup',rec=authMode==='recover',np=authMode==='newpass';
   app.innerHTML=`<div class="auth"><div class="panel">
    <h2>${np?'Đặt mật khẩu mới':rec?'Quên mật khẩu':su?'Tạo tài khoản':'Đăng nhập'}</h2>
@@ -274,9 +298,10 @@ function render(force){
   $('#nav').hidden=false;$('#navMe').textContent=nm(me);
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view));
   $('#topAdd').hidden=false;
-  const owe=myGiftsOwed().length,nb=$('#nb');nb.hidden=!owe;nb.textContent=owe;nb.title=owe+' quà bạn hứa chưa tặng';
+  if(view==='reg'&&loaded)localStorage.setItem(regSeenKey(),Date.now());
+  const owe=myGiftsOwed().length,nr=newRegs(),nb=$('#nb');nb.hidden=!(owe+nr);nb.textContent=owe+nr;nb.title=[nr&&nr+' Reg mới',owe&&owe+' quà bạn hứa chưa tặng'].filter(Boolean).join(', ');
   const un=msgs.filter(x=>x.to===me&&!x.read).length,nbm=$('#nbm');nbm.hidden=!un;nbm.textContent=un;nbm.title=un+' tin chưa đọc';
-  document.title=(un?'('+un+') ':'')+'Lá rách đùm lá rách';
+  document.title=(un?'('+un+') ':'')+'Lá rách đùm lá rách';setFav(un+nr>0);updNbar();
   if(view==='inbox'&&loaded){render.pending=false;return renderInbox(app)}
   const a=document.activeElement;
   if(!force&&a&&app.contains(a)&&a.matches('input:not([type=checkbox]):not([type=radio]),textarea,select')&&view!=='browse'){render.pending=true;return}
@@ -333,6 +358,7 @@ function renderProfile(app){
     <label class="f"><span>Chỗ ngồi</span><input type="text" name="location" maxlength="60" value="${esc(p.location)}" placeholder="VD: Tầng 5"></label></div>
     <button class="btn p" id="ps" ${profSaved?'disabled':''}>${profSaved?'Đã lưu':'Lưu Profile'}</button>
    </form>
+   ${canNotify()?`<div class="foot" style="justify-content:space-between"><span class="hint">Thông báo trình duyệt: <b>${Notification.permission==='granted'?'đang bật':Notification.permission==='denied'?'đang chặn (mở lại trong cài đặt trang của trình duyệt, biểu tượng ổ khóa cạnh thanh địa chỉ)':'chưa bật'}</b></span>${Notification.permission==='default'?'<button class="btn s" type="button" data-nperm>Bật thông báo</button>':''}</div>`:''}
    <div class="foot" style="justify-content:space-between"><span class="hint">Đăng nhập bằng ${esc(sessionEmail||'')}</span><button class="btn s" data-signout>Đăng xuất</button></div></div>`;
   const pf=$('#pf'),ps=$('#ps'),cts=$('#cts');
   let draft=(Array.isArray(p.contacts)&&p.contacts.length)?p.contacts.map(c=>({...c})):[{type:'lark',value:''},{type:'slack',value:''}];
@@ -517,6 +543,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.cat){F.cat=t.dataset.cat;return render(true)}
   if(t.dataset.rtab){regTab=t.dataset.rtab;return render(true)}
   if(t.dataset.copy){try{await navigator.clipboard.writeText(t.dataset.copy);toast('Đã copy: '+t.dataset.copy)}catch(err){toast('Không copy được, hãy chọn chữ để copy')}return}
+  if(t.hasAttribute('data-nperm')){$('#nOn').click();return}
   if(t.hasAttribute('data-signout')){await sb.auth.signOut();return}
   if(t.hasAttribute('data-add'))return openEdit(null);
   if(t.hasAttribute('data-newreg'))return openReg(null,null);
