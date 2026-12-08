@@ -157,7 +157,8 @@ let db=null,user=null,assets=null,me=null,ready=false,shelves={},names={};
 let view='browse',F={q:'',cat:'all',mode:'all',hideOut:true},saving=Promise.resolve();
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
-const nm=id=>names[id]||'Thành viên';
+const nm=id=>(shelves[id]&&shelves[id].profile&&shelves[id].profile.displayName)||names[id]||'Thành viên';
+let profSaved=false;
 const prof=id=>(shelves[id]&&shelves[id].profile)||{};
 const thumb=it=>it.photo?`<img src="/_blob/${encodeURIComponent(it.photo)}" alt="" loading="lazy">`:icon(it.cat);
 function allItems(){const out=[];for(const[uid,s]of Object.entries(shelves))for(const it of(s.items||[]))out.push({...it,owner:uid});return out.sort((a,b)=>(b.created||0)-(a.created||0))}
@@ -218,12 +219,13 @@ function renderMine(app){
   const p=prof(me),its=((shelves[me]&&shelves[me].items)||[]).slice().sort((a,b)=>(b.created||0)-(a.created||0));
   app.innerHTML=`<div class="two">
    <form class="panel" id="pf"><h2>${esc(nm(me))}</h2>
+    <label class="f"><span>Tên hiển thị</span><input type="text" name="displayName" maxlength="40" value="${esc(p.displayName)}" placeholder="${esc(names[me]||'Tên của bạn')}"><small>Để trống thì dùng tên tài khoản${names[me]?' ('+esc(names[me])+')':''}</small></label>
     <label class="f"><span>Tên trên Lark</span><input type="text" name="lark" maxlength="60" value="${esc(p.lark)}" placeholder="VD: Minh Phạm"></label>
     <label class="f"><span>Tên trên Slack</span><input type="text" name="slack" maxlength="60" value="${esc(p.slack)}" placeholder="VD: @minhpn"></label>
     <label class="f"><span>Avatar của bạn trông thế nào?</span><input type="text" name="avatar" maxlength="80" value="${esc(p.avatar)}" placeholder="VD: con mèo cam đeo kính"><small>Để mọi người tìm đúng bạn trong danh sách chat</small></label>
     <div class="row2"><label class="f"><span>Team</span><input type="text" name="team" maxlength="40" value="${esc(p.team)}" placeholder="VD: Production"></label>
     <label class="f"><span>Chỗ ngồi</span><input type="text" name="location" maxlength="60" value="${esc(p.location)}" placeholder="VD: Tầng 5"></label></div>
-    <button class="btn p" ${ready?'':'disabled'}>Lưu hồ sơ</button>
+    <button class="btn p" id="ps" ${ready&&!profSaved?'':'disabled'}>${profSaved?'Đã lưu':'Lưu hồ sơ'}</button>
    </form>
    <section><div class="filters" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">Đồ tôi chia sẻ (${its.length})</h2><button class="btn p" data-add ${ready?'':'disabled'}>+ Đăng món</button></div>
     ${its.length?`<div class="list">${its.map(it=>`<div class="li"><div class="th">${thumb(it)}</div>
@@ -231,8 +233,11 @@ function renderMine(app){
       <div class="acts"><button class="btn s" data-edit="${esc(it.id)}">Sửa</button><button class="btn d s" data-del="${esc(it.id)}">Xóa</button></div></div>`).join('')}</div>`
     :`<div class="empty">Chưa có món nào. Kéo, băng dính, sạc dự phòng, thuốc còn dư… món nào bạn sẵn lòng chia sẻ?</div>`}
    </section></div>`;
-  $('#pf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));for(const k in d)d[k]=d[k].trim();
-    saveShelf(c=>{c.profile={...c.profile,...d}}).then(ok=>ok&&toast('Đã lưu hồ sơ'))};
+  const pf=$('#pf'),ps=$('#ps');
+  pf.oninput=()=>{if(profSaved){profSaved=false;ps.disabled=!ready;ps.textContent='Lưu hồ sơ'}};
+  pf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(pf));for(const k in d)d[k]=d[k].trim();
+    ps.disabled=true;ps.textContent='Đang lưu…';
+    saveShelf(c=>{c.profile={...c.profile,...d}}).then(ok=>{if(ok){profSaved=true;const b=$('#ps');if(b){b.textContent='Đã lưu';b.disabled=true}}else{const b=$('#ps');if(b){b.textContent='Lưu hồ sơ';b.disabled=false}}})};
 }
 
 /* ---------- dialogs ---------- */
@@ -259,10 +264,10 @@ function openEdit(id){
    <div class="row2"><label class="f"><span>Loại</span><select name="cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${it.cat===k?'selected':''}>${v}</option>`).join('')}</select></label>
    <label class="f"><span>Cách chia sẻ</span><select name="mode">${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${it.mode===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
    <label class="f"><span>Tình trạng</span><select name="cond" id="cd">
-     <optgroup label="Vui vui">${Object.entries(FUN).map(([k,v])=>`<option value="${k}" ${ck===k?'selected':''}>${v}</option>`).join('')}</optgroup>
-     <optgroup label="Còn lại bao nhiêu">${PCTS.map(n=>`<option value="${n}" ${ck===String(n)?'selected':''}>${n===0?'Đã hết (0%)':n+'%'}</option>`).join('')}</optgroup>
+     ${PCTS.map(n=>`<option value="${n}" ${ck===String(n)?'selected':''}>${n===0?'Đã hết (0%)':n+'%'}</option>`).join('')}
+     ${Object.entries(FUN).map(([k,v])=>`<option value="${k}" ${ck===k?'selected':''}>${v}</option>`).join('')}
      <option value="custom" ${ck==='custom'?'selected':''}>Tự điền…</option></select>
-     <small>Đồ dùng mãi như bấm móng tay: chọn "vĩnh cửu"</small></label>
+     <small>Đồ dùng mãi như bấm móng tay: chọn "vĩnh cửu" ở cuối danh sách. "Tự điền" chỉ áp dụng cho món này.</small></label>
    <label class="f" id="cw"><span>Mô tả tình trạng của bạn</span><input type="text" name="condText" maxlength="50" value="${esc(it.condText)}" placeholder="VD: Còn nửa chai, mùi dâu"></label>
    <label class="f"><span>Ghi chú (không bắt buộc)</span><textarea name="note" rows="2" maxlength="200" placeholder="VD: Để ở ngăn bàn, cứ lấy rồi nhắn mình">${esc(it.note)}</textarea></label>
    ${assets?`<label class="f"><span>Ảnh (không bắt buộc)</span><input type="file" id="pi" accept="image/*"></label><div class="th" id="pv" style="width:80px;height:80px">${photo?`<img src="/_blob/${encodeURIComponent(photo)}" alt="">`:icon(it.cat,40)}</div>`:''}
@@ -273,8 +278,9 @@ function openEdit(id){
   ef.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ef));
     const data={name:d.name.trim(),cat:d.cat,mode:d.mode,cond:d.cond,condText:d.cond==='custom'?d.condText.trim():'',note:d.note.trim(),photo,v2:true};
     if(!data.name)return;
+    const sv=$('#sv');sv.disabled=true;sv.textContent=id?'Đang lưu…':'Đang đăng…';
     saveShelf(c=>{if(id){const i=c.items.findIndex(x=>x.id===id);if(i>=0){const o=c.items[i];c.items[i]={id:o.id,created:o.created,...data}}}else c.items.push({id:rid(),created:Date.now(),...data})})
-      .then(ok=>{if(ok){dlg.close();toast(id?'Đã cập nhật':'Đã đăng lên kệ')}})};
+      .then(ok=>{if(ok){sv.textContent=id?'Đã lưu':'Đã đăng';setTimeout(()=>{if(dlg.open)dlg.close()},900)}else{sv.disabled=false;sv.textContent=id?'Lưu':'Đăng lên kệ'}})};
 }
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('ảnh lỗi')),'image/jpeg',.82);URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error('Không đọc được ảnh'));img.src=URL.createObjectURL(file)})}
 function confirmDlg(text,ok){openDlg('Xác nhận',`<p>${esc(text)}</p><div class="foot"><button class="btn" data-close>Thôi</button><button class="btn d" id="cf">Xóa</button></div>`);$('#cf').onclick=()=>{dlg.close();ok()}}
