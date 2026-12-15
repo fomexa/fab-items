@@ -10,7 +10,7 @@ App **Lá rách đùm lá rách** chạy trên 3 dịch vụ miễn phí. Bạn 
 
 ## 1. Cài skill cho Claude (làm 1 lần)
 
-1. Tải file `build-app-claudecode-github-cloudflare.zip` (Claude gửi kèm trong chat), **không giải nén**.
+1. Tải file `build-app-github-cloudflare.zip` (Claude gửi kèm trong chat), **không giải nén**.
 2. Vào claude.ai → **Settings** → **Capabilities** (hoặc **Customize**) → mục **Skills** → **Upload skill** → chọn file zip → bật skill lên.
 3. Skill dùng được ở claude.ai và trong extension **Claude in Chrome** (cùng tài khoản).
 
