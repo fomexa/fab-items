@@ -1,5 +1,5 @@
 ---
-name: la-rach-deploy
+name: build-app-claudecode-github-cloudflare
 description: Set up, redeploy or repair the "Lá rách đùm lá rách" item-sharing web app (static site in GitHub + Cloudflare Workers static assets + Supabase auth/database) by driving the GitHub, Cloudflare and Supabase dashboards in the browser. Use when the user asks to deploy, launch, re-deploy, move, clone for another team, rename the URL, fix a failed Cloudflare build, or set up sign-up/email settings for this app or a copy of it (repo fomexa/fab-items, live at cuumang.fabers.workers.dev). Trigger on "deploy app lá rách", "setup cloudflare cho app", "dựng lại app", "đổi link app", "build cloudflare bị lỗi", "setup supabase cho app", "launch cuumang".
 ---
 
